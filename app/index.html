@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dynamic Movement Primitives (Phase 0)</title>
+    <meta name="description" content="Interactive demonstration of dynamic movement primitives.">
+    <meta name="author" content="Nick Walker"/>
+
+    <link rel="stylesheet" href="/css/style.css"/>
+    <link rel="stylesheet" href="/css/help.css"/>
+</head>
+<body>
+<div id="workspace"></div>
+
+<div id="main-pane" class="pane">
+    <ul class="button-section" id="tools">
+        <li class="demonstrate-tool tool" title="Demonstrate">Draw</li>
+    </ul>
+    <hr class="tools-divider">
+    <ul class="button-section options" id="options">
+        <li class="save-image tool" title="Save image">Save</li>
+        <li class="show-field tool" title="Show tool force field">Field</li>
+        <li class="reset" title="Reset canvas">Reset</li>
+        <li class="help" title="Help">Help</li>
+        <li class="show-keyboard-shortcuts" title="Show keyboard shortcuts">Keys</li>
+    </ul>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
