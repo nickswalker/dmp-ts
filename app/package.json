@@ -1,6 +1,6 @@
 {
   "name": "dmp-app",
-  "description": "Interactive Dynamic Movement Primitives / Geometric Fabrics (Phase 0: shell port onto Vite)",
+  "description": "Interactive Dynamic Movement Primitives / Geometric Fabrics",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,10 +8,12 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vite": "^8.1.4"
+    "vite": "^8.1.4",
+    "vitest": "^3.2.4"
   }
 }

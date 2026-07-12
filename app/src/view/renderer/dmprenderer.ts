@@ -2,10 +2,10 @@ import Trajectory from "../trajectory";
 import Obstacle from "../obstacle";
 import Vec2 from "../vec2";
 import VectorField from "../vectorfield";
-import {black, cyan, white} from "../color";
+import {black, cyan, red, white} from "../color";
 import {Operation} from "../operations/operation";
 import {MotionPolicy} from "../../engine/motionPolicy";
-import {PointAttractorPolicy} from "../../engine/pointAttractorPolicy";
+import {FabricPolicy, ObstacleSpec} from "../../engine/fabricPolicy";
 import {rollout as engineRollout} from "../../engine/integrator";
 import {zeros} from "../../engine/vector";
 
@@ -46,18 +46,22 @@ class PolicyVectorField implements VectorField {
     }
 }
 
-// Runs the placeholder MotionPolicy from a demonstration's start point to
-// its end point and returns the resulting screen-space path. This is the
-// whole point of Phase 0: prove that a policy driven purely through
-// `MotionPolicy.step(q, qDot)` and a generic integrator can produce a
-// rollout that the (otherwise unmodified) renderer can draw.
-function rolloutForDemonstration(demonstration: Trajectory): { path: Trajectory; policy: MotionPolicy } | null {
+function toObstacleSpecs(obstacles: Obstacle[]): ObstacleSpec[] {
+    return obstacles.map((o) => ({center: o.center.toFloat64Array(), radius: o.r}));
+}
+
+// Runs a FabricPolicy (goal attractor + one barrier fabric per obstacle)
+// from a demonstration's start point to its end point and returns the
+// resulting screen-space path. Driven purely through
+// `MotionPolicy.step(q, qDot)` and the Phase 0 generic integrator -- the
+// renderer doesn't know or care that it's a fabric rather than a DMP.
+function rolloutForDemonstration(demonstration: Trajectory, obstacles: Obstacle[]): { path: Trajectory; policy: MotionPolicy } | null {
     if (demonstration.points.length < 2) {
         return null;
     }
     const start = demonstration.points[0];
     const goal = demonstration.points[demonstration.points.length - 1];
-    const policy = new PointAttractorPolicy(goal.toFloat64Array());
+    const policy = new FabricPolicy(goal.toFloat64Array(), toObstacleSpecs(obstacles));
     const q0 = start.toFloat64Array();
     const qDot0 = zeros(policy.dim);
 
@@ -100,10 +104,26 @@ export default class InteractiveCurveRenderer implements DMPRenderer {
 
     addDemonstration(trajectory: Trajectory) {
         this.demonstrations.push(trajectory);
-        const result = rolloutForDemonstration(trajectory);
-        if (result !== null) {
-            this.rollouts.push(result.path);
-            this.currentPolicy = result.policy;
+        this.recomputeRollouts();
+    }
+
+    addObstacle(obstacle: Obstacle) {
+        this.obstacles.push(obstacle);
+        this.recomputeRollouts();
+    }
+
+    // Obstacles are shared by every demonstration's fabric policy, so
+    // placing a new one has to re-run every existing rollout, not just the
+    // most recent one.
+    private recomputeRollouts() {
+        this.rollouts = [];
+        this.currentPolicy = null;
+        for (const demonstration of this.demonstrations) {
+            const result = rolloutForDemonstration(demonstration, this.obstacles);
+            if (result !== null) {
+                this.rollouts.push(result.path);
+                this.currentPolicy = result.policy;
+            }
         }
         this.dirty = true;
     }
@@ -122,6 +142,15 @@ export default class InteractiveCurveRenderer implements DMPRenderer {
         const ctx = this.renderCanvas.getContext("2d")!;
         ctx.fillStyle = black.toHexString();
         ctx.fillRect(0, 0, this.renderCanvas.width, this.renderCanvas.height);
+
+        // Obstacles, drawn beneath the trajectories.
+        ctx.fillStyle = red.withAlpha(0.5).toRGBAString();
+        for (let i = 0; i < this.obstacles.length; i++) {
+            const o = this.obstacles[i];
+            ctx.beginPath();
+            ctx.arc(o.center.x, o.center.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         // Raw mouse-drag demonstrations, dim.
         ctx.lineWidth = 1.5;

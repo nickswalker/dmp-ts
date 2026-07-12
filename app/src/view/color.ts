@@ -46,3 +46,4 @@ export default class Color {
 export const black = new Color(0, 0, 0);
 export const white = new Color(255, 255, 255);
 export const cyan = new Color(0, 200, 220);
+export const red = new Color(220, 60, 60);

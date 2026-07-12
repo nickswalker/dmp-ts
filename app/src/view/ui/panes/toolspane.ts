@@ -9,9 +9,11 @@ export default class ToolsPane {
     constructor(container: HTMLElement) {
         this.container = container;
         const demonstrateTool = container.querySelector(".demonstrate-tool") as HTMLElement;
+        const addObstacleTool = container.querySelector(".add-obstacle-tool") as HTMLElement;
 
         this.toolToButtonMapping = {};
         this.toolToButtonMapping[Tool.Demonstrate] = demonstrateTool;
+        this.toolToButtonMapping[Tool.AddObstacle] = addObstacleTool;
 
         this.toolParameters = new ToolParameters(this.fireEvent.bind(this));
 

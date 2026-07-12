@@ -5,6 +5,8 @@ import {Operation} from "../operations/operation";
 import CursorOverlay from "./cursor/cursor_overlay";
 import {UICommand} from "./panes/controlspane";
 import AddDemonstration from "../operations/adddemonstration";
+import AddObstacle from "../operations/addobstacle";
+import Obstacle from "../obstacle";
 import InteractiveCurveRenderer from "../renderer/dmprenderer";
 import ToolsPane from "./panes/toolspane";
 import KeyboardUI, {KeyboardShortcut} from "./keyboard";
@@ -12,6 +14,9 @@ import Modal from "./panes/modal";
 import KeyboardShortcutOverlay from "./help_overlay";
 import ControlsPane from "./panes/controlspane";
 import {Tool} from "./tools";
+
+// Screen-space radius given to a newly placed obstacle.
+const OBSTACLE_RADIUS = 60;
 
 export interface UICommandable {
     applyCommand(command: UICommand): void;
@@ -151,6 +156,11 @@ export class DMPUI implements UICommandable {
             case Tool.Demonstrate:
                 if (this.currentTrajectory !== null) {
                     operation = new AddDemonstration(this.currentTrajectory);
+                }
+                break;
+            case Tool.AddObstacle:
+                if (this.mouseDownCoord !== null) {
+                    operation = new AddObstacle(new Obstacle(this.mouseDownCoord, OBSTACLE_RADIUS));
                 }
                 break;
         }
